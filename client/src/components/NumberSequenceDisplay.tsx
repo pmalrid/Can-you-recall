@@ -10,7 +10,7 @@ export default function NumberSequenceDisplay() {
           Level Sequence
         </div>
         <div className="flex flex-wrap justify-center gap-3">
-          {currentSequence.map((number, index) => (
+          {currentSequence.map((number: number, index: number) => (
             <div
               key={index}
               className="w-16 h-16 bg-blue-600 rounded-lg flex items-center justify-center text-2xl font-bold text-white animate-pulse"
@@ -30,7 +30,7 @@ export default function NumberSequenceDisplay() {
           Your Progress
         </div>
         <div className="flex flex-wrap justify-center gap-3">
-          {currentSequence.map((number, index) => {
+          {currentSequence.map((number: number, index: number) => {
             const isEntered = index < userInput.length;
             const isCorrect = isEntered && userInput[index] === number;
             const isIncorrect = isEntered && !isCorrect;

@@ -12,7 +12,7 @@ export default function GameTimer() {
   useEffect(() => {
     if (displayPhase === 'showing' && localTime > 0) {
       const timer = setInterval(() => {
-        setLocalTime(prev => Math.max(0, prev - 0.1));
+        setLocalTime((prev: number) => Math.max(0, prev - 0.1));
       }, 100);
 
       return () => clearInterval(timer);
