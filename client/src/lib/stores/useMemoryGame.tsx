@@ -1,7 +1,8 @@
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
+import { saveHighScore, saveGameSession } from "../api";
 
-export type GamePhase = "ready" | "playing" | "ended";
+export type GamePhase = "nameInput" | "ready" | "playing" | "ended";
 export type DisplayPhase = "showing" | "input";
 
 interface MemoryGameState {
@@ -15,8 +16,11 @@ interface MemoryGameState {
   totalScore: number;
   timeRemaining: number;
   isCorrectSoFar: boolean;
+  playerName: string;
+  lastCompletedLevel: number;
   
   // Actions
+  setPlayerName: (name: string) => void;
   startGame: () => void;
   restartGame: () => void;
   endGame: () => void;
@@ -27,6 +31,7 @@ interface MemoryGameState {
   recordFailedAttempt: () => void;
   startTimer: () => void;
   stopTimer: () => void;
+  saveScore: () => Promise<void>;
 }
 
 export const useMemoryGame = create<MemoryGameState>()(
@@ -71,7 +76,7 @@ export const useMemoryGame = create<MemoryGameState>()(
 
     return {
       // Initial state
-      gamePhase: "ready",
+      gamePhase: "nameInput",
       displayPhase: "showing",
       currentLevel: 1,
       currentSequence: [],
@@ -80,6 +85,12 @@ export const useMemoryGame = create<MemoryGameState>()(
       totalScore: 0,
       timeRemaining: 5,
       isCorrectSoFar: true,
+      playerName: "",
+      lastCompletedLevel: 0,
+
+      setPlayerName: (name: string) => {
+        set({ playerName: name, gamePhase: "ready" });
+      },
 
       startGame: () => {
         const newSequence = generateSequence(1);
@@ -93,6 +104,7 @@ export const useMemoryGame = create<MemoryGameState>()(
           totalScore: 0,
           timeRemaining: 5,
           isCorrectSoFar: true,
+          lastCompletedLevel: 0,
         });
         startTimer();
       },
@@ -110,13 +122,22 @@ export const useMemoryGame = create<MemoryGameState>()(
           totalScore: 0,
           timeRemaining: 5,
           isCorrectSoFar: true,
+          lastCompletedLevel: 0,
         });
         startTimer();
       },
 
-      endGame: () => {
+      endGame: async () => {
         stopTimer();
         set({ gamePhase: "ended" });
+        
+        // Auto-save the score
+        const { saveScore } = get();
+        try {
+          await saveScore();
+        } catch (error) {
+          console.error("Failed to save score:", error);
+        }
       },
 
       generateNewSequence: () => {
@@ -197,6 +218,7 @@ export const useMemoryGame = create<MemoryGameState>()(
           displayPhase: "showing",
           timeRemaining: 5,
           isCorrectSoFar: true,
+          lastCompletedLevel: currentLevel, // Track the level that was just completed
         });
         
         console.log('Starting timer for new level...');
@@ -214,6 +236,29 @@ export const useMemoryGame = create<MemoryGameState>()(
         } else {
           // Generate new sequence for retry
           get().generateNewSequence();
+        }
+      },
+
+      saveScore: async () => {
+        const { playerName, lastCompletedLevel, totalScore, failedAttempts } = get();
+        
+        if (!playerName.trim()) {
+          console.log("No player name provided, skipping score save");
+          return;
+        }
+
+        try {
+          console.log("Saving high score for", playerName, "- Last completed level:", lastCompletedLevel, "Score:", totalScore);
+          
+          // Save high score using the last successfully completed level
+          await saveHighScore(playerName, lastCompletedLevel, totalScore);
+          
+          // Save game session using the last successfully completed level
+          await saveGameSession(playerName, lastCompletedLevel, totalScore, failedAttempts, false);
+          
+          console.log("Score saved successfully!");
+        } catch (error) {
+          console.error("Failed to save score:", error);
         }
       },
 

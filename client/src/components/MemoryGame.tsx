@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useMemoryGame } from "../lib/stores/useMemoryGame";
 import { useAudio } from "../lib/stores/useAudio";
 import NumberSequenceDisplay from "./NumberSequenceDisplay";
@@ -6,16 +6,23 @@ import NumberInput from "./NumberInput";
 import GameTimer from "./GameTimer";
 import GameStats from "./GameStats";
 import AudioControls from "./AudioControls";
+import PlayerNameInput from "./PlayerNameInput";
+import Leaderboard from "./Leaderboard";
 import { Card, CardContent } from "./ui/card";
 import { Button } from "./ui/button";
+import { Trophy, Play } from "lucide-react";
 
 export default function MemoryGame() {
+  const [currentView, setCurrentView] = useState<"game" | "leaderboard">("game");
+  
   const { 
     gamePhase, 
     currentLevel, 
     currentSequence, 
     failedAttempts, 
     totalScore,
+    playerName,
+    setPlayerName,
     startGame, 
     restartGame,
     endGame 
@@ -40,6 +47,67 @@ export default function MemoryGame() {
     restartGame();
   };
 
+  const handlePlayerNameSubmit = (name: string) => {
+    setPlayerName(name);
+  };
+
+  // Show leaderboard view
+  if (currentView === "leaderboard") {
+    return (
+      <div className="min-h-screen p-4">
+        <div className="max-w-4xl mx-auto space-y-6">
+          {/* Header with navigation */}
+          <div className="flex justify-between items-center">
+            <Button 
+              onClick={() => setCurrentView("game")}
+              variant="outline"
+              className="border-gray-600 text-gray-300 hover:bg-gray-700"
+            >
+              <Play className="h-4 w-4 mr-2" />
+              Back to Game
+            </Button>
+            <AudioControls />
+          </div>
+
+          {/* Leaderboard */}
+          <Leaderboard />
+        </div>
+      </div>
+    );
+  }
+
+  // Show name input phase
+  if (gamePhase === 'nameInput') {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <div className="w-full max-w-lg space-y-6">
+          <PlayerNameInput 
+            onSubmit={handlePlayerNameSubmit}
+            title="Welcome to Memory Challenge!"
+            subtitle="Enter your name to save your high scores"
+          />
+          
+          <div className="text-center">
+            <Button 
+              onClick={() => setCurrentView("leaderboard")}
+              variant="outline"
+              className="border-gray-600 text-gray-300 hover:bg-gray-700"
+            >
+              <Trophy className="h-4 w-4 mr-2" />
+              View Leaderboard
+            </Button>
+          </div>
+          
+          <Card className="bg-gray-700/50 border-gray-600">
+            <CardContent className="pt-4">
+              <AudioControls />
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
   if (gamePhase === 'ready') {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
@@ -59,6 +127,14 @@ export default function MemoryGame() {
                 className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3"
               >
                 Start Game
+              </Button>
+              <Button 
+                onClick={() => setCurrentView("leaderboard")}
+                variant="outline"
+                className="w-full border-gray-600 text-gray-300 hover:bg-gray-700"
+              >
+                <Trophy className="h-4 w-4 mr-2" />
+                View Leaderboard
               </Button>
             </div>
           </CardContent>
@@ -86,6 +162,14 @@ export default function MemoryGame() {
                 className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3"
               >
                 Play Again
+              </Button>
+              <Button 
+                onClick={() => setCurrentView("leaderboard")}
+                variant="outline"
+                className="w-full border-gray-600 text-gray-300 hover:bg-gray-700"
+              >
+                <Trophy className="h-4 w-4 mr-2" />
+                View Leaderboard
               </Button>
             </div>
           </CardContent>
