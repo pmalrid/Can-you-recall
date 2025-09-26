@@ -122,7 +122,6 @@ export default function MemoryGame() {
             </p>
             <div className="space-y-4">
               <AudioControls />
-              <MusicSelector />
               <Button 
                 onClick={handleStartGame}
                 size="lg"
@@ -158,7 +157,6 @@ export default function MemoryGame() {
             </div>
             <div className="space-y-4">
               <AudioControls />
-              <MusicSelector />
               <Button 
                 onClick={handleRestartGame}
                 size="lg"

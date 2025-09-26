@@ -17,7 +17,7 @@ export default function AudioControls() {
         {isMuted ? 'Unmute' : 'Mute'} Music
       </Button>
       <div className="text-xs text-gray-400">
-        🎵 Background Music
+        🎵 Music
       </div>
     </div>
   );
