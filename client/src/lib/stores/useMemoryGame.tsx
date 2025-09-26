@@ -15,6 +15,7 @@ interface MemoryGameState {
   failedAttempts: number;
   totalScore: number;
   timeRemaining: number;
+  inputTimeRemaining: number;
   isCorrectSoFar: boolean;
   playerName: string;
   lastCompletedLevel: number;
@@ -38,6 +39,7 @@ interface MemoryGameState {
 export const useMemoryGame = create<MemoryGameState>()(
   subscribeWithSelector((set, get) => {
     let timerInterval: NodeJS.Timeout | null = null;
+    let inputTimerInterval: NodeJS.Timeout | null = null;
 
     const generateSequence = (length: number): number[] => {
       return Array.from({ length }, () => Math.floor(Math.random() * 10));
@@ -62,6 +64,10 @@ export const useMemoryGame = create<MemoryGameState>()(
             displayPhase: "input",
             timeRemaining: 0 
           });
+          
+          // Start the 10-second input countdown
+          startInputTimer();
+          console.log('Input timer started - 10 seconds to enter sequence');
         } else {
           set({ timeRemaining: currentTime - 0.1 });
         }
@@ -75,6 +81,37 @@ export const useMemoryGame = create<MemoryGameState>()(
       }
     };
 
+    const startInputTimer = () => {
+      if (inputTimerInterval) {
+        clearInterval(inputTimerInterval);
+      }
+
+      set({ inputTimeRemaining: 10 });
+
+      inputTimerInterval = setInterval(() => {
+        const { inputTimeRemaining: currentTime } = get();
+        
+        if (currentTime <= 0.1) {
+          clearInterval(inputTimerInterval!);
+          inputTimerInterval = null;
+          
+          // Game over - time ran out
+          console.log('Input timer expired - Game Over!');
+          const { endGame } = get();
+          endGame();
+        } else {
+          set({ inputTimeRemaining: currentTime - 0.1 });
+        }
+      }, 100);
+    };
+
+    const stopInputTimer = () => {
+      if (inputTimerInterval) {
+        clearInterval(inputTimerInterval);
+        inputTimerInterval = null;
+      }
+    };
+
     return {
       // Initial state
       gamePhase: "nameInput",
@@ -85,6 +122,7 @@ export const useMemoryGame = create<MemoryGameState>()(
       failedAttempts: 0,
       totalScore: 0,
       timeRemaining: 5,
+      inputTimeRemaining: 10,
       isCorrectSoFar: true,
       playerName: "",
       lastCompletedLevel: 0,
@@ -130,6 +168,7 @@ export const useMemoryGame = create<MemoryGameState>()(
 
       endGame: async () => {
         stopTimer();
+        stopInputTimer();
         set({ gamePhase: "ended" });
         
         // Auto-save the score
@@ -144,11 +183,13 @@ export const useMemoryGame = create<MemoryGameState>()(
       generateNewSequence: () => {
         const { currentLevel } = get();
         const newSequence = generateSequence(currentLevel);
+        stopInputTimer(); // Stop any running input timer
         set({
           currentSequence: newSequence,
           userInput: [],
           displayPhase: "showing",
           timeRemaining: 5,
+          inputTimeRemaining: 10,
           isCorrectSoFar: true,
         });
         startTimer();
@@ -199,6 +240,10 @@ export const useMemoryGame = create<MemoryGameState>()(
 
       submitCompleteSequence: (inputString: string) => {
         const { currentSequence, currentLevel, totalScore } = get();
+        
+        // Stop the input timer since user submitted an answer
+        stopInputTimer();
+        console.log('Input timer stopped - sequence submitted');
         
         // Parse the input string into an array of numbers
         const parsedInput = inputString.trim().split('').map(char => parseInt(char)).filter(num => !isNaN(num));
@@ -271,6 +316,7 @@ export const useMemoryGame = create<MemoryGameState>()(
           userInput: [],
           displayPhase: "showing",
           timeRemaining: 5,
+          inputTimeRemaining: 10,
           isCorrectSoFar: true,
           lastCompletedLevel: currentLevel, // Track the level that was just completed
         });
