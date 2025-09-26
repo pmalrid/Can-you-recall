@@ -26,6 +26,7 @@ interface MemoryGameState {
   endGame: () => void;
   generateNewSequence: () => void;
   submitInput: (number: number) => void;
+  submitCompleteSequence: (inputString: string) => void;
   clearInput: () => void;
   nextLevel: () => void;
   recordFailedAttempt: () => void;
@@ -193,6 +194,59 @@ export const useMemoryGame = create<MemoryGameState>()(
               store.recordFailedAttempt();
             }, 2000);
           }
+        }
+      },
+
+      submitCompleteSequence: (inputString: string) => {
+        const { currentSequence, currentLevel, totalScore } = get();
+        
+        // Parse the input string into an array of numbers
+        const parsedInput = inputString.trim().split('').map(char => parseInt(char)).filter(num => !isNaN(num));
+        
+        console.log('Submit complete sequence:', inputString, 'Parsed as:', parsedInput);
+        console.log('Expected sequence:', currentSequence);
+
+        // Check if input length matches expected sequence length
+        if (parsedInput.length !== currentSequence.length) {
+          console.log('Length mismatch - expected', currentSequence.length, 'got', parsedInput.length);
+          set({
+            userInput: parsedInput,
+            isCorrectSoFar: false,
+          });
+          return;
+        }
+
+        // Check if the sequence is correct
+        const isCorrect = parsedInput.every((num, idx) => num === currentSequence[idx]);
+        
+        set({
+          userInput: parsedInput,
+          isCorrectSoFar: isCorrect,
+        });
+
+        console.log('Is sequence correct?', isCorrect);
+
+        if (isCorrect) {
+          // Correct sequence - move to next level
+          console.log('Correct sequence! Moving to next level in 2 seconds...');
+          const newScore = totalScore + (currentLevel * 10);
+          set({
+            totalScore: newScore,
+          });
+          
+          setTimeout(() => {
+            console.log('Timeout triggered, calling nextLevel...');
+            const store = get();
+            store.nextLevel();
+          }, 2000);
+        } else {
+          // Incorrect sequence - record failed attempt
+          console.log('Incorrect sequence! Generating new sequence in 2 seconds...');
+          setTimeout(() => {
+            console.log('Timeout triggered, recording failed attempt...');
+            const store = get();
+            store.recordFailedAttempt();
+          }, 2000);
         }
       },
 

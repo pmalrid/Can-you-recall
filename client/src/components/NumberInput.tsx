@@ -9,11 +9,11 @@ export default function NumberInput() {
     userInput, 
     currentSequence, 
     isCorrectSoFar,
-    submitInput, 
+    submitCompleteSequence, 
     clearInput 
   } = useMemoryGame();
   
-  const [currentNumber, setCurrentNumber] = useState('');
+  const [inputValue, setInputValue] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -22,30 +22,22 @@ export default function NumberInput() {
     }
   }, [displayPhase]);
 
-  const handleSubmitNumber = () => {
-    const number = parseInt(currentNumber);
-    if (!isNaN(number) && number >= 0 && number <= 9) {
-      submitInput(number);
-      setCurrentNumber('');
-      
-      // Keep focus on input for next number
-      setTimeout(() => {
-        if (inputRef.current) {
-          inputRef.current.focus();
-        }
-      }, 100);
+  const handleSubmitSequence = () => {
+    if (inputValue.trim()) {
+      submitCompleteSequence(inputValue);
+      setInputValue('');
     }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
-      handleSubmitNumber();
+      handleSubmitSequence();
     }
   };
 
   const handleClear = () => {
     clearInput();
-    setCurrentNumber('');
+    setInputValue('');
     if (inputRef.current) {
       inputRef.current.focus();
     }
@@ -61,66 +53,67 @@ export default function NumberInput() {
   }
 
   const isSequenceComplete = userInput.length === currentSequence.length;
-  const needsInput = userInput.length < currentSequence.length;
+  const hasSubmitted = userInput.length > 0;
 
   return (
     <div className="space-y-6">
       <div className="text-center">
         <h3 className="text-xl font-semibold mb-2 text-white">
-          Enter Number {userInput.length + 1} of {currentSequence.length}
+          Enter the Complete Sequence
         </h3>
         <p className="text-gray-300 text-sm">
-          Enter the {userInput.length + 1}{userInput.length === 0 ? 'st' : userInput.length === 1 ? 'nd' : userInput.length === 2 ? 'rd' : 'th'} number from the sequence
+          Type all {currentSequence.length} numbers in order (e.g., if sequence was 1-2-3, type "123")
         </p>
       </div>
 
-      {needsInput && (
+      {!hasSubmitted && (
         <div className="space-y-4">
           <div className="flex gap-2">
             <Input
               ref={inputRef}
-              type="number"
-              min="0"
-              max="9"
-              value={currentNumber}
-              onChange={(e) => setCurrentNumber(e.target.value)}
+              type="text"
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value.replace(/[^0-9]/g, ''))}
               onKeyPress={handleKeyPress}
-              placeholder="Enter digit (0-9)"
-              className="text-center text-2xl h-16 bg-gray-700 border-gray-600 text-white"
+              placeholder={`Enter ${currentSequence.length} digit${currentSequence.length > 1 ? 's' : ''} (0-9)`}
+              className="text-center text-2xl h-16 bg-gray-700 border-gray-600 text-white tracking-widest"
+              maxLength={currentSequence.length}
             />
             <Button
-              onClick={handleSubmitNumber}
-              disabled={currentNumber === '' || isNaN(parseInt(currentNumber))}
+              onClick={handleSubmitSequence}
+              disabled={inputValue.length !== currentSequence.length}
               className="h-16 px-6 bg-blue-600 hover:bg-blue-700"
             >
-              Add
+              Submit
             </Button>
           </div>
           
           <div className="text-center text-sm text-gray-400">
-            Press Enter or click Add to submit each number
+            Press Enter or click Submit to check your answer
           </div>
         </div>
       )}
 
-      {userInput.length > 0 && (
+      {hasSubmitted && (
         <div className="space-y-4">
           <div className="text-center">
-            <div className="text-sm text-gray-300 mb-2">Your sequence so far:</div>
+            <div className="text-sm text-gray-300 mb-2">Your sequence:</div>
             <div className="text-2xl font-mono tracking-wider text-white">
               {userInput.join(' - ')}
             </div>
           </div>
 
-          <div className="flex gap-2 justify-center">
-            <Button
-              onClick={handleClear}
-              variant="outline"
-              className="border-gray-600 text-gray-300 hover:bg-gray-700"
-            >
-              Clear All
-            </Button>
-          </div>
+          {!isSequenceComplete && (
+            <div className="flex gap-2 justify-center">
+              <Button
+                onClick={handleClear}
+                variant="outline"
+                className="border-gray-600 text-gray-300 hover:bg-gray-700"
+              >
+                Clear & Try Again
+              </Button>
+            </div>
+          )}
         </div>
       )}
 
