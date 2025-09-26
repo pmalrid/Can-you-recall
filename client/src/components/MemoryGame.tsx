@@ -117,7 +117,7 @@ export default function MemoryGame() {
             <h1 className="text-4xl font-bold mb-4 text-white">Memory Challenge</h1>
             <p className="text-gray-300 mb-6 leading-relaxed">
               Test your memory with increasingly long number sequences. 
-              You'll have 5 seconds to memorize each sequence, then enter it correctly.
+              You'll have 5 seconds to memorize each sequence, then 10 seconds to enter it correctly.
               The game ends after 5 unsuccessful attempts.
             </p>
             <div className="space-y-4">
@@ -213,10 +213,10 @@ export default function MemoryGame() {
           <CardContent className="pt-4">
             <div className="text-center text-sm text-gray-300">
               <p className="mb-2">
-                <strong className="text-white">How to play:</strong> Watch the numbers for 5 seconds, then enter them in order.
+                <strong className="text-white">How to play:</strong> Watch the numbers for 5 seconds, then you have 10 seconds to enter them in order.
               </p>
               <p>
-                Wrong answer? Try again! Game ends after 5 failed attempts total.
+                Wrong answer? Try again! Game ends after 5 failed attempts total or if you don't enter within 10 seconds.
               </p>
             </div>
           </CardContent>
