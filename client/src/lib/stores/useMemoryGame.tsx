@@ -139,6 +139,10 @@ export const useMemoryGame = create<MemoryGameState>()(
         const isCorrect = newInput[inputIndex] === currentSequence[inputIndex];
         const isSequenceCorrectSoFar = newInput.every((num, idx) => num === currentSequence[idx]);
 
+        console.log('Submit input:', number, 'Sequence so far:', newInput);
+        console.log('Is correct so far:', isSequenceCorrectSoFar);
+        console.log('Sequence complete?', newInput.length === currentSequence.length);
+
         set({
           userInput: newInput,
           isCorrectSoFar: isSequenceCorrectSoFar,
@@ -148,18 +152,24 @@ export const useMemoryGame = create<MemoryGameState>()(
         if (newInput.length === currentSequence.length) {
           if (isSequenceCorrectSoFar) {
             // Correct sequence - move to next level
+            console.log('Correct sequence! Moving to next level in 2 seconds...');
             const newScore = totalScore + (currentLevel * 10);
             set({
               totalScore: newScore,
             });
             
             setTimeout(() => {
-              get().nextLevel();
+              console.log('Timeout triggered, calling nextLevel...');
+              const store = get();
+              store.nextLevel();
             }, 2000);
           } else {
             // Incorrect sequence - record failed attempt
+            console.log('Incorrect sequence! Generating new sequence in 2 seconds...');
             setTimeout(() => {
-              get().recordFailedAttempt();
+              console.log('Timeout triggered, recording failed attempt...');
+              const store = get();
+              store.recordFailedAttempt();
             }, 2000);
           }
         }
@@ -177,6 +187,9 @@ export const useMemoryGame = create<MemoryGameState>()(
         const newLevel = currentLevel + 1;
         const newSequence = generateSequence(newLevel);
         
+        console.log('nextLevel called! Current level:', currentLevel, 'New level:', newLevel);
+        console.log('New sequence generated:', newSequence);
+        
         set({
           currentLevel: newLevel,
           currentSequence: newSequence,
@@ -185,6 +198,8 @@ export const useMemoryGame = create<MemoryGameState>()(
           timeRemaining: 5,
           isCorrectSoFar: true,
         });
+        
+        console.log('Starting timer for new level...');
         startTimer();
       },
 
